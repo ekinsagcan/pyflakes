@@ -380,6 +380,22 @@ class Test(TestCase):
         print(fu)
         ''')
 
+    def test_method_does_not_redefine_module_import(self):
+        self.flakes('''
+        import fu
+        class Foo:
+            def fu(self):
+                pass
+        ''', m.UnusedImport)
+
+    def test_method_redefines_class_import(self):
+        self.flakes('''
+        class Foo:
+            import fu
+            def fu(self):
+                pass
+        ''', m.RedefinedWhileUnused)
+
     def test_importInClass(self):
         """
         Test that import within class is a locally scoped attribute.

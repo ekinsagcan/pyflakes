@@ -966,7 +966,12 @@ class Checker:
                 if isinstance(scope, (ClassScope, FunctionScope)):
                     scope.indirect_assignments.pop(value.name, None)
 
-            elif isinstance(existing, Importation) and value.redefines(existing):
+            elif (
+                    isinstance(existing, Importation) and value.redefines(existing) and
+                    # A method binds an attribute in the class namespace.
+                    not (isinstance(self.scope, ClassScope) and
+                         isinstance(value, FunctionDefinition))
+            ):
                 existing.redefined.append(node)
 
         if value.name in self.scope:
